@@ -42,3 +42,47 @@
 3. Fix any failing tests.
 4. Update this progress file when tasks are completed.
 5. Commit and push the verified changes to GitHub.
+
+
+## Lab 06 — Study Assistant
+
+### Implementation
+- [x] Implement FastAPI backend
+- [x] Implement Streamlit frontend
+- [x] Connect frontend with backend through the chat API
+- [x] Display source references in assistant responses
+- [x] Handle questions outside the knowledge base through escalation
+- [x] Implement Like and Dislike feedback
+- [x] Handle backend errors and degraded responses
+
+### Testing
+- [x] Run automated tests: 42 tests passed
+- [x] Test backend and frontend integration
+- [x] Test question answering and source references
+- [x] Test escalation behavior
+- [x] Test feedback functionality
+
+Evaluation results:
+- Deterministic path: 9/25
+- Retrieval path: 21/25
+- LLM stub path: 21/25
+
+## Lab 07 — Usability Check
+
+### E.1 Usability Checklist
+- [x] Check initial screen and sample questions
+- [x] Test question input and response display
+- [x] Verify source references
+- [x] Test escalation behavior
+- [x] Test feedback buttons
+- [x] Check backend-unavailable message
+
+### E.2 Accessibility Basics
+- [x] Test keyboard navigation
+- [x] Check text readability and contrast
+- [x] Check button visibility and usability
+- [x] Test mobile screen layout
+
+### E.3 Two-minute Hallway Test
+- [x] Complete the usability test activity
+

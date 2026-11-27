@@ -84,6 +84,66 @@ Install the testing dependency:
 python -m pip install pytest
 ```
 
+
+
+## Study Assistant — Lab 06
+
+Study Assistant is an AI-powered assistant that answers student questions using the project's knowledge base and provides source references.
+
+### Installation
+
+Navigate to the Lab 06 directory:
+
+```bash
+cd lab06
+```
+
+Create and activate a virtual environment:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+```
+
+Install dependencies:
+
+```bash
+python -m pip install -r requirements.txt
+python -m pip install -e .
+```
+
+### Running the Application
+
+The application requires two servers running simultaneously in separate terminals.
+
+**Terminal 1 — Backend (FastAPI)**
+
+```bash
+cd ~/Downloads/nhom8/lab06
+source .venv/bin/activate
+uvicorn assistant_api.main:create_app --factory --reload
+```
+
+Backend API:
+
+- API: http://127.0.0.1:8000
+- API documentation: http://127.0.0.1:8000/docs
+
+**Terminal 2 — Frontend (Streamlit)**
+
+```bash
+cd ~/Downloads/nhom8/lab06
+source .venv/bin/activate
+PYTHONPATH="$(pwd)" python -m streamlit run ui/app.py
+```
+
+Open the application in your browser:
+
+http://localhost:8501
+
+**Note:** Keep both terminals running while using the application.
+
+
 ## Running Tests
 
 Run all tests:
