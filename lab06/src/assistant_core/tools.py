@@ -7,17 +7,43 @@ import re
 from assistant_core.errors import InvalidRequest
 
 
+
 def parse_credits(text: str) -> tuple[int, int]:
-    """Extract (credits, retake_credits) from text like 'fee for 18 credits and 2 retake'."""
-    retake = re.search(r"(\d+)\s*retake", text)
+    """Extract (credits, retake_credits) from text."""
+    number_words = {
+        "zero": 0,
+        "one": 1,
+        "two": 2,
+        "three": 3,
+        "four": 4,
+        "five": 5,
+        "six": 6,
+        "seven": 7,
+        "eight": 8,
+        "nine": 9,
+        "ten": 10,
+    }
+
+    retake = re.search(
+        r"\b(\d+|zero|one|two|three|four|five|six|seven|eight|nine|ten)\s*retakes?\b",
+        text,
+        re.IGNORECASE,
+    )
+
     numbers = [int(n) for n in re.findall(r"\d+", text)]
-    retake_n = int(retake.group(1)) if retake else 0
-    others = numbers.copy()
+
+    retake_n = 0
     if retake:
-        others.remove(retake_n)
-    if not others:
+        value = retake.group(1).lower()
+        retake_n = int(value) if value.isdigit() else number_words[value]
+
+        if value.isdigit():
+            numbers.remove(retake_n)
+
+    if not numbers:
         raise InvalidRequest("How many credits?")
-    return others[0], retake_n
+
+    return numbers[0], retake_n
 
 
 def tuition(credits: int, retake: int, rate: int, retake_multiplier: float, max_credits: int) -> int:
