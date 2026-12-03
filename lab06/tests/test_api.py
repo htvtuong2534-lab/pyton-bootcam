@@ -90,3 +90,77 @@ def test_weather_stale_cache_when_upstream_fails():
     w.cache_ttl_s = 0  # force a refresh on the second call
     assert not w.current().stale
     assert w.current().stale
+
+def test_admin_key_never_logged(client, caplog):
+    import logging
+
+    secret = "secret-admin"
+
+    caplog.set_level(logging.DEBUG)
+
+    client.get(
+        "/v1/feedback",
+        headers={"X-API-Key": secret},
+    )
+
+    client.post(
+        "/v1/chat",
+        json={
+            "message": "How much is tuition?",
+            "session_id": "security-test",
+        },
+    )
+
+    assert secret not in caplog.text
+
+
+def test_oversized_input_rejected(client):
+    r = client.post(
+        "/v1/chat",
+        json={"message": "a" * 5000},
+    )
+
+    assert r.status_code == 422
+
+
+def test_malformed_json_rejected(client):
+    r = client.post(
+        "/v1/chat",
+        content='{"message": ',
+        headers={"Content-Type": "application/json"},
+    )
+
+    assert r.status_code == 422
+
+
+def test_oversized_input_rejected(client):
+    r = client.post(
+        "/v1/chat",
+        json={"message": "a" * 5000},
+    )
+
+    assert r.status_code == 422
+
+
+def test_malformed_json_rejected(client):
+    r = client.post(
+        "/v1/chat",
+        content='{"message": ',
+        headers={"Content-Type": "application/json"},
+    )
+
+    assert r.status_code == 422
+
+
+def test_fee_out_of_range_gives_no_amount(client):
+    r = client.post(
+        "/v1/chat",
+        json={"message": "tuition for 99 credits"},
+    )
+
+    assert r.status_code == 200
+
+    answer = r.json()["answer"]
+
+    assert "Credits must be between 1 and 30." in answer
+    assert "Your tuition is" not in answer

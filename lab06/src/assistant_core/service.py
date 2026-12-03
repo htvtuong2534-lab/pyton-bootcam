@@ -7,7 +7,12 @@ import time
 
 from assistant_core.config import Settings
 from assistant_core.errors import InvalidRequest, ProviderError
-from assistant_core.guard import PRIVATE_REPLY, is_private_request
+from assistant_core.guard import (
+    PRIVATE_REPLY,
+    INJECTION_REPLY,
+    is_private_request,
+    is_injection_attempt,
+)
 from assistant_core.knowledge import Handbook, OfficeDirectory
 from assistant_core.llm import make_llm
 from assistant_core.models import Intent, Message, Response, Source
@@ -37,10 +42,22 @@ class AssistantService:
         self.fallback = TemplateResponder()
         self.rag = rag
 
+    
     def handle(self, msg: Message) -> Response:
         start = time.perf_counter()
-        intent = route(msg.text, self.offices.names)
-        resp = self._dispatch(intent, msg.text)
+
+        # D.4: Block prompt injection before routing, retrieval or LLM
+        if is_injection_attempt(msg.text):
+            resp = Response(
+                answer=INJECTION_REPLY,
+                intent=Intent.UNKNOWN,
+                path="abstain",
+                escalate=False,
+            )
+        else:
+            intent = route(msg.text, self.offices.names)
+            resp = self._dispatch(intent, msg.text)
+
         log.info(
             "handled",
             extra={
@@ -51,6 +68,7 @@ class AssistantService:
             },
         )
         return resp
+
 
     def _dispatch(self, intent: Intent, text: str) -> Response:
         if intent is Intent.GREETING:
