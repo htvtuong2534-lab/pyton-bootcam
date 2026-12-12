@@ -1,0 +1,39 @@
+services:
+  api:
+    build:
+      context: ./assistant
+      dockerfile: Dockerfile.api
+    environment:
+      DATABASE_URL: sqlite:////app/runtime-data/assistant.db
+      ASSISTANT_DATA_DIR: /app/data
+      KB_DIR: /app/data/kb
+      API_ADMIN_KEY: ${API_ADMIN_KEY:?API_ADMIN_KEY must be set}
+    ports:
+      - "8000:8000"
+    volumes:
+      - assistant-data:/app/runtime-data
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  ui:
+    build:
+      context: ./assistant
+      dockerfile: Dockerfile.ui
+    environment:
+      ASSISTANT_API_URL: http://api:8000
+    ports:
+      - "8501:8501"
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  assistant-data:

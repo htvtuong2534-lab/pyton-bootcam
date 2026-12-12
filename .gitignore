@@ -1,0 +1,28 @@
+# Python virtual environments
+**/.venv/
+**/.venv-*/
+**/venv/
+
+# Python cache
+**/__pycache__/
+*.py[cod]
+
+# Environment secrets
+.env
+.env.*
+!.env.example
+
+# Test and tooling cache
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Generated Python package metadata
+**/*.egg-info/
+
+# Runtime databases
+**/assistant.db
+
+# Generated test and lint caches
+**/.pytest_cache/
+**/.ruff_cache/

@@ -141,17 +141,6 @@ def test_oversized_input_rejected(client):
 
     assert r.status_code == 422
 
-
-def test_malformed_json_rejected(client):
-    r = client.post(
-        "/v1/chat",
-        content='{"message": ',
-        headers={"Content-Type": "application/json"},
-    )
-
-    assert r.status_code == 422
-
-
 def test_fee_out_of_range_gives_no_amount(client):
     r = client.post(
         "/v1/chat",

@@ -1,0 +1,109 @@
+
+name: CI
+
+on:
+  push:
+    branches: [main, viettuong]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Test, lint, red-team and evaluation
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: lab09/practice/hello-docker/assistant
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Install Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: lab09/practice/hello-docker/assistant/pyproject.toml
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+
+      - name: Lint
+        run: ruff check .
+
+      - name: Unit and integration tests
+        run: pytest -q
+
+      - name: Red-team suite
+        run: python redteam/run_redteam.py
+
+      - name: Evaluation
+        run: python eval/compare_paths.py
+
+  docker:
+    name: Build and smoke test Docker
+    needs: test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Build API image
+        run: |
+          docker build \
+            -f lab09/practice/hello-docker/assistant/Dockerfile.api \
+            -t study-assistant-api:${{ github.sha }} \
+            lab09/practice/hello-docker/assistant
+
+      - name: Build UI image
+        run: |
+          docker build \
+            -f lab09/practice/hello-docker/assistant/Dockerfile.ui \
+            -t study-assistant-ui:${{ github.sha }} \
+            lab09/practice/hello-docker/assistant
+
+      - name: Run API container
+        run: |
+          docker run -d \
+            --name study-assistant-api-ci \
+            -p 8000:8000 \
+            -e API_ADMIN_KEY=ci-test-key \
+            -e DATABASE_URL=sqlite:////tmp/assistant.db \
+            study-assistant-api:${{ github.sha }}
+
+      - name: Smoke test API health
+        run: |
+          python - <<'PY'
+          import time
+          import urllib.error
+          import urllib.request
+
+          url = "http://127.0.0.1:8000/health"
+
+          for attempt in range(30):
+              try:
+                  with urllib.request.urlopen(url, timeout=3) as response:
+                      if response.status == 200:
+                          print("API health check passed")
+                          break
+              except (urllib.error.URLError, TimeoutError):
+                  time.sleep(2)
+          else:
+              raise SystemExit("API health check failed")
+          PY
+
+      - name: Show API logs if failed
+        if: failure()
+        run: docker logs study-assistant-api-ci
+
+      - name: Cleanup API container
+        if: always()
+        run: docker rm -f study-assistant-api-ci || true
